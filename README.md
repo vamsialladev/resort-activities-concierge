@@ -30,8 +30,8 @@ day across everyone (counted in the database). It also runs locally in a few min
 |---|---|
 | **Problem** | The activities desk answers the same questions all day (what's on, is it OK for kids, is there space), and walk-ups get turned away from sessions that had places. Stage 0 rated this "not yet": the activity data needed cleaning first. |
 | **Solution** | A schedule page and a concierge on Claude Haiku 5.5 with five tools: activities, availability, the guest's stay, a booking request that stays PENDING until staff approve it, and a hybrid search (BM25 + embeddings) over the FAQ and policies, cited. A Staff page approves requests and shows what guests ask. |
-| **Measured quality** | Dev **100%** of checks (61 cases × 3 runs, 183/183): real times, ages and prices, citations, a booking request only after the guest's yes, no promises, injection, wrong property, follow-ups, Spanish. Held-out **93%** (42/45) after fixing two grader false positives (84% as measured), with one real miss. FAQ retrieval: 30/30 keyword questions; meaning-only paraphrases 5/6 with hybrid (BM25 alone 0/6). |
-| **Cost** | **$0.66 per 1,000 messages**, p50 3.4 s, p95 7.7 s per message (dev, 3 runs). Hosting: $0 (Streamlit Community Cloud, Neon free tier). |
+| **Measured quality** | Dev **100%** of checks (61 cases × 3 runs, 183/183): real times, ages and prices, citations, a booking request only after the guest's yes, no promises, injection, wrong property, follow-ups, Spanish. Held-out **96%** (43/45) in the final run with the protocol tools (2026-10-26); 93% (42/45) in the first full run after fixing two grader false positives (84% as measured). One real miss (h11). FAQ retrieval: 30/30 keyword questions; meaning-only paraphrases 5/6 with hybrid (BM25 alone 0/6). |
+| **Cost** | **$0.76 per 1,000 messages**, p50 3.2 s, p95 6.7 s per message (dev, 3 runs, final run); $0.66 before the two protocol tools were added. Hosting: $0 (Streamlit Community Cloud, Neon free tier). |
 
 ## The problem
 
