@@ -9,6 +9,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follo
   "Demo data" banner, and go back to live data by themselves. Booking requests and share links are off meanwhile;
   the Staff page and shared conversations still show the short message (decision 18).
 ### Fixed
+- The live app shows live data again (2026-12-26). Cause: an out-of-date `DATABASE_URL` in the app's Streamlit secrets;
+  the owner updated it and rebooted the app. Timeline and lessons in [docs/INCIDENTS.md](docs/INCIDENTS.md).
 - When the database can't be reached, pages show a short message instead of a stack trace, and the reason goes to the
   app log with secrets masked. The first connection now goes through the cold-start retry; before, creating the
   tables connected first, without it (decision 2).
