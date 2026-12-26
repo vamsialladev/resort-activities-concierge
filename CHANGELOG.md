@@ -8,6 +8,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follo
 - When the database can't be reached, pages show a short message instead of a stack trace, and the reason goes to the
   app log with secrets masked. The first connection now goes through the cold-start retry; before, creating the
   tables connected first, without it (decision 2).
+- `/concierge`, `/about` and saved chat addresses (`/concierge?v=...`) work as the first page opened after a server
+  start, and Streamlit's automatic page menu no longer appears there. The page files moved from `pages/` to `views/`;
+  the addresses are the same (decision 16).
 
 ## [1.2.0] - 2026-10-26
 ### Added

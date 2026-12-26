@@ -180,3 +180,14 @@ Each one: context, decision, tradeoff, result.
   against stage 2's real server app with its process stubbed (right token handed off, wrong token fell back). Two
   dev labels from before the new tools were updated: a19 (the dog rule above) and a27 (a late check-out now gets a
   cited policy answer instead of "ask the front desk").
+
+## 16. Page files in `views/`, not `pages/` (2026-12-26)
+- **Context:** Streamlit treats a folder named `pages/` as its older multipage format until a script calls
+  `st.navigation`. So when the first visit after a server start went straight to `/concierge`, it ran the page file
+  without `app.py`: the page failed with `No module named 'concierge'`, next to an automatic menu that also listed the
+  Staff page.
+- **Decision:** the files live in `views/`. `app.py` always runs first, and `st.navigation` alone decides the menu and
+  the addresses, which did not change.
+- **Trade-off:** none found. Setting the import path in every page would hide the error but keep the wrong menu.
+- **Result:** `tests/test_fresh_start.py` opens the chat page first in a new process; with the files in `pages/`, the
+  same visit fails with the error above.

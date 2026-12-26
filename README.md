@@ -280,9 +280,9 @@ docker run --rm -p 8501:8501 --env-file .env resort-concierge
 
 | FDE skill | Where it shows |
 |---|---|
-| An agent that acts, with a human in the loop | `src/concierge/tools.py` (PENDING only, consent checked in code), `pages/staff.py` |
+| An agent that acts, with a human in the loop | `src/concierge/tools.py` (PENDING only, consent checked in code), `views/staff.py` |
 | RAG on data the model can't know, cited | `src/concierge/retrieval.py` (hybrid, property filter, quarantine), the retrieval gate |
-| Real chat a guest would use | `pages/concierge.py`, `src/concierge/chats.py`, `src/concierge/rewrite.py` |
+| Real chat a guest would use | `views/concierge.py`, `src/concierge/chats.py`, `src/concierge/rewrite.py` |
 | Showing the agent's work | `Turn.steps` in `src/concierge/agent.py`, the "Steps" panel |
 | Free-tier production engineering | `src/concierge/db.py` (pool, pre-ping, cold-start retries), SQLite fallback, caps in the database |
 | Measuring honestly, including my own mistakes | [Results](#results), [docs/DECISIONS.md](docs/DECISIONS.md) |
@@ -335,7 +335,7 @@ docker run --rm -p 8501:8501 --env-file .env resort-concierge
 
 ## Testing and quality
 
-88 tests on main, 93% coverage (56 at release): the schedule and stays, the database retry and the message when it is unreachable, every tool (filters, the consent check, capacity, the stay lookup, quarantine), hybrid fusion with a fake embedder, the agent loop with the model replaced, conversations and redaction, staff decisions and the guest notice, analytics, limits, the scripts, the eval grader and runner, and every page via Streamlit AppTest (including the full guest → staff → guest round trip). CI: ruff, pytest with an 80% coverage gate, the retrieval gate (BM25 and hybrid), re-scoring of the
+91 tests on main, 93% coverage (56 at release): the schedule and stays, the database retry and the message when it is unreachable, the chat page as the first page opened after a server start, every tool (filters, the consent check, capacity, the stay lookup, quarantine), hybrid fusion with a fake embedder, the agent loop with the model replaced, conversations and redaction, staff decisions and the guest notice, analytics, limits, the scripts, the eval grader and runner, and every page via Streamlit AppTest (including the full guest → staff → guest round trip). CI: ruff, pytest with an 80% coverage gate, the retrieval gate (BM25 and hybrid), re-scoring of the
 saved agent runs, pip-audit, lychee and gitleaks. Tests never read `DATABASE_URL` and never call the model.
 
 ## Documentation

@@ -81,7 +81,7 @@ def card(r, key: str):
             analytics.log(engine, "view", ctx["visitor"], prop, activity_name=r.name)
             day = "today" if r.date == today.isoformat() else "tomorrow"
             st.session_state.prefill = f"Tell me about {r.name} {day} at {r.start}. Are there places?"
-            st.switch_page("pages/concierge.py")
+            st.switch_page("views/concierge.py")
 
 
 for tab, day in zip(st.tabs(["Today", "Tomorrow"]), (today, today + timedelta(days=1)), strict=True):

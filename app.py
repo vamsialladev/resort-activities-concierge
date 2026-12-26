@@ -59,15 +59,17 @@ if token:
         shared_view(token)
     st.stop()
 
+# The page files live in views/, not pages/: Streamlit runs files in a folder named pages/ without this script when one
+# of them is the first page opened after a server start. The addresses (/concierge, /about, /staff) come from below.
 pages = [
     st.Page(
-        "pages/schedule.py",
+        "views/schedule.py",
         title="Today & Tomorrow",
         icon=":material/event:",
         default=True,
     ),
-    st.Page("pages/concierge.py", title="Concierge chat", icon=":material/chat:"),
-    st.Page("pages/about.py", title="About this project", icon=":material/info:"),
+    st.Page("views/concierge.py", title="Concierge chat", icon=":material/chat:"),
+    st.Page("views/about.py", title="About this project", icon=":material/info:"),
 ]
 # The Staff page is this app's Admin page: absent without ADMIN_PASSWORD (or STAFF_PASSWORD), out of the menu until
 # staff sign in at /staff.
@@ -75,7 +77,7 @@ if config.staff_password():
     gate = st.session_state.get("staff_gate")
     pages.append(
         st.Page(
-            "pages/staff.py",
+            "views/staff.py",
             title="Staff",
             icon=":material/badge:",
             url_path="staff",
