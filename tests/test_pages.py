@@ -156,15 +156,15 @@ def test_database_down_on_a_shared_link(app, database_down):
 
 
 def test_database_lost_after_the_first_connection(app, monkeypatch):
-    """The engine was ready, then a query fails: the guard in app.py shows the same message."""
-    at = app()
-    assert "What's on at" in at.title[0].value
+    """The engine was ready, then the page's own query fails: the guard in app.py shows the same message. (Patched
+    before the first run: AppTest runs app.py on the first run only, then the page file directly.)"""
 
     def lost():
         raise sqlite3.OperationalError("server closed the connection")
 
     monkeypatch.setattr(ui, "engine", lambda: create_engine("sqlite://", creator=lost))
-    at.run()
+    at = app()
+    assert "What's on at" in at.title[0].value  # the page had started
     assert not at.exception and [w.value for w in at.warning] == [ui.DATABASE_DOWN]
 
 
