@@ -9,7 +9,7 @@ from hotelplatform import jsonlog
 from concierge import agent, agui, analytics, ap2_sandbox, chats, config, limits, ops, suggest, tools, ui
 
 ctx = ui.context()
-engine = ui.engine()
+engine, demo = ui.guest_engine()
 prop, visitor = ctx["property"], ctx["visitor"]
 s = st.session_state
 st.query_params["v"] = visitor  # bookmark this address to come back to your conversations
@@ -19,8 +19,9 @@ FRIENDLY_ERROR = "The concierge didn't answer in time. Please try again in a min
 
 st.title(f"{ui.ICONS[prop]} Concierge")
 st.caption(
-    f"Ask about activities at {config.PROPERTIES[prop]}, the kids club, the spa or the resort's policies. I can send a "
-    "booking request; staff approve it. Synthetic data."
+    f"Ask about activities at {config.PROPERTIES[prop]}, the kids club, the spa or the resort's policies. "
+    + ("" if demo else "I can send a booking request; staff approve it. ")
+    + "Synthetic data."
 )
 
 with st.sidebar:
@@ -31,7 +32,7 @@ with st.sidebar:
         st.rerun()
     past = [c for c in chats.list_for(engine, visitor) if c["property"] == prop]
     if past:
-        st.caption("Your conversations (saved with this page's address)")
+        st.caption("Demo conversations (not kept)" if demo else "Your conversations (saved with this page's address)")
     for c in past[:10]:
         label = ("▸ " if c["id"] == s.get("conversation") else "") + c["title"]
         if st.button(label, key=f"c-{c['id']}", use_container_width=True):
@@ -146,7 +147,7 @@ def _answer(message: str, trace):
     if not s.get("conversation"):
         s.conversation = chats.create(engine, visitor, prop, ctx["room"], message)
     history = s.setdefault("live", {}).get(s.conversation) or chats.turns(msgs)
-    tctx = tools.ToolContext(engine, prop, conversation_id=s.conversation)
+    tctx = tools.ToolContext(engine, prop, conversation_id=s.conversation, bookings_open=not demo)
     turn = agent.Turn(message, prop)
     with st.chat_message("user"):
         st.markdown(message)
@@ -221,7 +222,7 @@ if options:
         if col.button(q, key=f"s-{len(msgs)}-{i}", use_container_width=True):
             picked = q
 
-if msgs and st.button("Share this conversation", icon=":material/link:"):
+if msgs and not demo and st.button("Share this conversation", icon=":material/link:"):  # a demo link would break
     s.share = chats.share_token(engine, s.conversation)
 if s.get("share"):
     st.caption("Read-only link (personal details were removed when the messages were saved):")

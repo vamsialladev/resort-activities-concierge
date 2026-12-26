@@ -84,7 +84,8 @@ if config.staff_password():
             visibility="visible" if gate and gate.unlocked else "hidden",
         )
     )
+GUEST_PAGES = ("", "concierge")  # the schedule and the chat can run on demo data; the Staff page never does
 nav = st.navigation(pages)
 ui.sidebar()
-with ui.friendly_database_errors():
+with ui.friendly_database_errors(demo_fallback=nav.url_path in GUEST_PAGES):
     nav.run()

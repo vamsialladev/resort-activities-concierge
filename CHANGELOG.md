@@ -4,6 +4,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follo
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+### Added
+- Demo data when the database can't be reached: the schedule and the chat run on the built-in synthetic seed, with a
+  "Demo data" banner, and go back to live data by themselves. Booking requests and share links are off meanwhile;
+  the Staff page and shared conversations still show the short message (decision 18).
 ### Fixed
 - When the database can't be reached, pages show a short message instead of a stack trace, and the reason goes to the
   app log with secrets masked. The first connection now goes through the cold-start retry; before, creating the

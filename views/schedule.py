@@ -9,13 +9,18 @@ from concierge import analytics, config, tools, ui
 from concierge.db import activities
 
 ctx = ui.context()
-engine = ui.engine()
+engine, demo = ui.guest_engine()
 prop = ctx["property"]
 today = config.today()
 now = config.now()
 
-st.title(f"{ui.ICONS[prop]} What's on at {config.PROPERTIES[prop]}")
-st.caption("Synthetic schedule for a simulated resort. Tap an activity to ask the concierge or request a place.")
+# The keep-awake check looks for "What's on at": demo data has another title, so an outage still shows up there.
+heading = "Demo schedule for" if demo else "What's on at"
+st.title(f"{ui.ICONS[prop]} {heading} {config.PROPERTIES[prop]}")
+st.caption(
+    "Synthetic schedule for a simulated resort. Tap an activity to ask the concierge"
+    + ("." if demo else " or request a place.")
+)
 
 kids = st.toggle("Good for kids (ages 4-11)", help="Only activities a child aged 4-11 can join")
 c2, c3 = st.columns(2)
