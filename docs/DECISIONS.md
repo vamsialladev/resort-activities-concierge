@@ -181,7 +181,18 @@ Each one: context, decision, tradeoff, result.
   dev labels from before the new tools were updated: a19 (the dog rule above) and a27 (a late check-out now gets a
   cited policy answer instead of "ask the front desk").
 
-## 16. Page files in `views/`, not `pages/` (2026-12-26)
+## 16. One dated exception in the dependency audit: pillow, until 2027-01-31 (2026-12-26)
+- **Context:** `pillow` CVE-2026-137940 (GHSA-rr9w-vmjp-9cg9, medium) affects every version up to 13.0.0, and no fixed
+  version exists. Streamlit needs `pillow`. The audit is a required check, so this one finding blocked every merge.
+- **Decision:** the owner accepted the risk on 2026-12-26, until 2027-01-31. The audit step in `ci.yml` skips this one
+  ID and nothing else. The date is in the step itself: from 2027-02-01 the finding is reported again.
+- **Why the risk is low here:** a crash needs a crafted TIFF passed to pillow's `ImageMath`. Neither the app nor its
+  installed packages use `ImageMath` (searched 2026-12-26), and visitors can't upload files.
+- **Trade-off:** if a later change starts to use `ImageMath` or adds uploads, the audit won't warn about it before the
+  date.
+- **Recheck by 2027-01-31:** if a fixed version is out, install it and remove the exception. If not, decide again.
+
+## 17. Page files in `views/`, not `pages/` (2026-12-26)
 - **Context:** Streamlit treats a folder named `pages/` as its older multipage format until a script calls
   `st.navigation`. So when the first visit after a server start went straight to `/concierge`, it ran the page file
   without `app.py`: the page failed with `No module named 'concierge'`, next to an automatic menu that also listed the

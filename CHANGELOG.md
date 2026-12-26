@@ -10,7 +10,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follo
   tables connected first, without it (decision 2).
 - `/concierge`, `/about` and saved chat addresses (`/concierge?v=...`) work as the first page opened after a server
   start, and Streamlit's automatic page menu no longer appears there. The page files moved from `pages/` to `views/`;
-  the addresses are the same (decision 16).
+  the addresses are the same (decision 17).
+### Security
+- `pypdf` 6.21 → 7.2.0, through `hotel-tools-mcp`: the fix for CVE-2026-150312 (a crafted PDF can use a lot of memory).
+- `pillow` CVE-2026-137940 has no fixed version yet. The audit skips it until 2027-01-31, then reports it again
+  (decision 16).
 
 ## [1.2.0] - 2026-10-26
 ### Added
