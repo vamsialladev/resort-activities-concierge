@@ -29,15 +29,6 @@ def _ready(day: str) -> bool:
     return True
 
 
-def engine():
-    """The engine, after the schedule is ready. Neon's free tier sleeps; waking it takes a few seconds, so the first
-    connection is the one that retries. Call it inside friendly_database_errors()."""
-    with st.spinner("Waking up the database (the free tier sleeps when nobody's around)..."):
-        db.connect(_engine()).close()
-        _ready(config.today().isoformat())
-    return _engine()
-
-
 @contextmanager
 def friendly_database_errors():
     """A short message instead of a stack trace when the database can't be reached. The real reason (quota, wrong
@@ -48,6 +39,16 @@ def friendly_database_errors():
         jsonlog.exception(exc.__cause__ if isinstance(exc, db.WakingUp) else exc, where="database")
         st.warning(DATABASE_DOWN, icon=":material/cloud_off:")
         st.stop()
+
+
+def engine():
+    """The engine, after the schedule is ready. Neon's free tier sleeps; waking it takes a few seconds, so the first
+    connection is the one that retries. If it still fails, the page stops here with a friendly message."""
+    with friendly_database_errors():
+        with st.spinner("Waking up the database (the free tier sleeps when nobody's around)..."):
+            db.connect(_engine()).close()
+            _ready(config.today().isoformat())
+    return _engine()
 
 
 def context() -> dict:

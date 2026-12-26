@@ -5,7 +5,6 @@ import sqlite3
 import pytest
 import streamlit as st
 from sqlalchemy import create_engine
-from sqlalchemy.exc import OperationalError
 from streamlit.testing.v1 import AppTest
 
 from concierge import agent, chats, config, db, staff, tools, ui
@@ -157,15 +156,15 @@ def test_database_down_on_a_shared_link(app, database_down):
 
 
 def test_database_lost_after_the_first_connection(app, monkeypatch):
-    """The engine was fine, then a query fails: same message."""
+    """The engine was ready, then a query fails: the guard in app.py shows the same message."""
     at = app()
     assert "What's on at" in at.title[0].value
 
-    def lost(*args, **kwargs):
-        raise OperationalError("SELECT 1", {}, Exception("server closed the connection"))
+    def lost():
+        raise sqlite3.OperationalError("server closed the connection")
 
-    monkeypatch.setattr(chats, "list_for", lost)
-    at.switch_page("pages/concierge.py").run()
+    monkeypatch.setattr(ui, "engine", lambda: create_engine("sqlite://", creator=lost))
+    at.run()
     assert not at.exception and [w.value for w in at.warning] == [ui.DATABASE_DOWN]
 
 

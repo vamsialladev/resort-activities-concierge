@@ -335,7 +335,7 @@ docker run --rm -p 8501:8501 --env-file .env resort-concierge
 
 ## Testing and quality
 
-84 tests on main, 93% coverage (56 at release): the schedule and stays, the database retry, every tool (filters, the consent check, capacity, the stay lookup, quarantine), hybrid fusion with a fake embedder, the agent loop with the model replaced, conversations and redaction, staff decisions and the guest notice, analytics, limits, the scripts, the eval grader and runner, and every page via Streamlit AppTest (including the full guest → staff → guest round trip). CI: ruff, pytest with an 80% coverage gate, the retrieval gate (BM25 and hybrid), re-scoring of the
+88 tests on main, 93% coverage (56 at release): the schedule and stays, the database retry and the message when it is unreachable, every tool (filters, the consent check, capacity, the stay lookup, quarantine), hybrid fusion with a fake embedder, the agent loop with the model replaced, conversations and redaction, staff decisions and the guest notice, analytics, limits, the scripts, the eval grader and runner, and every page via Streamlit AppTest (including the full guest → staff → guest round trip). CI: ruff, pytest with an 80% coverage gate, the retrieval gate (BM25 and hybrid), re-scoring of the
 saved agent runs, pip-audit, lychee and gitleaks. Tests never read `DATABASE_URL` and never call the model.
 
 ## Documentation
