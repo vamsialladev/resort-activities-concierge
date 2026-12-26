@@ -80,7 +80,8 @@ def updates():
     """New staff decisions on this conversation appear without a page reload."""
     if not s.get("conversation"):
         return
-    _, fresh = chats.load(engine, s.conversation, visitor)
+    with ui.friendly_database_errors():  # a timed run of this fragment doesn't go through app.py
+        _, fresh = chats.load(engine, s.conversation, visitor)
     seen = {m["id"] for m in msgs}
     for m in fresh:
         if m["role"] == "notice" and m["id"] not in seen:

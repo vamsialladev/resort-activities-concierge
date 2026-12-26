@@ -21,6 +21,10 @@ Each one: context, decision, tradeoff, result.
 - **Decision:** pool of 2 + 2 overflow, `pool_pre_ping`, `pool_recycle=300`, a 10 s connect timeout, and
   `db.connect()` retrying 4 times (1 s, 2 s, 4 s). Every page shows "Waking up the database..." while it waits, and
   a friendly "refresh in a few seconds" if it still can't connect.
+- **Correction (2026-12-26):** the retry and the message never ran on a fresh server: creating the tables connected
+  first, outside `db.connect()`, so a refused connection showed a stack trace on the live app (seen in keep-awake
+  screenshots since 2026-12-23). `ui.engine()` now connects through the retry first, and
+  `ui.friendly_database_errors()` around every page catches later failures too and logs the reason.
 - **Tradeoff:** a cold visitor may wait several seconds once.
 - **Result:** measured from this machine: first connection 1.8 s. Retry logic is unit-tested with a fake engine.
 

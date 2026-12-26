@@ -1,11 +1,19 @@
-"""What every page shares: the database (with a friendly "waking up" state), the visitor, property and room from
-the address, and the sidebar links."""
+"""What every page shares: the database (with a friendly message when it can't be reached), the visitor, property and
+room from the address, and the sidebar links."""
+
+from contextlib import contextmanager
 
 import streamlit as st
+from hotelplatform import jsonlog
+from sqlalchemy.exc import OperationalError
 
 from concierge import chats, config, db, retrieval, seed
 
 ICONS = {"beach-resort": "🏖️", "mountain-lodge": "🏔️"}
+DATABASE_DOWN = (
+    "This page can't load right now because the database isn't answering. Please try again in a few minutes. "
+    "**About this project** works without it."
+)
 
 
 @st.cache_resource(show_spinner=False)
@@ -22,19 +30,24 @@ def _ready(day: str) -> bool:
 
 
 def engine():
-    """The engine, after the schedule is ready. Neon's free tier sleeps; waking it takes a few seconds."""
-    try:
-        with st.spinner("Waking up the database (the free tier sleeps when nobody's around)..."):
-            _ready(config.today().isoformat())
-            conn = db.connect(_engine())
-            conn.close()
-    except db.WakingUp:
-        st.warning(
-            "The database is still waking up. Please refresh in a few seconds.",
-            icon=":material/hourglass_top:",
-        )
-        st.stop()
+    """The engine, after the schedule is ready. Neon's free tier sleeps; waking it takes a few seconds, so the first
+    connection is the one that retries. Call it inside friendly_database_errors()."""
+    with st.spinner("Waking up the database (the free tier sleeps when nobody's around)..."):
+        db.connect(_engine()).close()
+        _ready(config.today().isoformat())
     return _engine()
+
+
+@contextmanager
+def friendly_database_errors():
+    """A short message instead of a stack trace when the database can't be reached. The real reason (quota, wrong
+    password, network) goes to the app's log, with secrets masked."""
+    try:
+        yield
+    except (db.WakingUp, OperationalError) as exc:
+        jsonlog.exception(exc.__cause__ if isinstance(exc, db.WakingUp) else exc, where="database")
+        st.warning(DATABASE_DOWN, icon=":material/cloud_off:")
+        st.stop()
 
 
 def context() -> dict:

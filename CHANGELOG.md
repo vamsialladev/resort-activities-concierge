@@ -3,6 +3,11 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+### Fixed
+- When the database can't be reached, pages show a short message instead of a stack trace, and the reason goes to the
+  app log with secrets masked. The first connection now goes through the cold-start retry; before, creating the
+  tables connected first, without it (decision 2).
 
 ## [1.2.0] - 2026-10-26
 ### Added

@@ -1,10 +1,14 @@
 """Every page runs for real (Streamlit AppTest) on a temporary database, with the agent's model replaced."""
 
+import sqlite3
+
 import pytest
 import streamlit as st
+from sqlalchemy import create_engine
+from sqlalchemy.exc import OperationalError
 from streamlit.testing.v1 import AppTest
 
-from concierge import agent, chats, config, staff, tools
+from concierge import agent, chats, config, db, staff, tools, ui
 from tests.conftest import TODAY
 
 ROOT = config.ROOT
@@ -120,6 +124,49 @@ def test_about_and_damaged_share_link(app):
     bad.query_params["share"] = "nope"
     bad.run()
     assert any("damaged" in w.value for w in bad.warning)
+
+
+@pytest.fixture
+def database_down(monkeypatch):
+    """Every new connection is refused, the way Neon does it when a project is suspended."""
+
+    def refuse(*args, **kwargs):
+        raise sqlite3.OperationalError("connection refused: test-only-reason")
+
+    broken = create_engine("sqlite://", creator=refuse)
+    naps = []
+    monkeypatch.setattr(db, "make_engine", lambda url=None: broken)
+    monkeypatch.setattr(db.connect, "__defaults__", (4, naps.append))
+    return naps
+
+
+@pytest.mark.parametrize("page", [None, "pages/concierge.py"])
+def test_database_down_shows_a_friendly_message_not_a_traceback(app, database_down, capsys, page):
+    at = app(page)
+    assert not at.exception
+    assert [w.value for w in at.warning] == [ui.DATABASE_DOWN]
+    assert database_down[:3] == [1, 2, 4]  # the cold-start retry ran before giving up
+    assert "test-only-reason" in capsys.readouterr().out  # the owner can still read the cause in the log
+    about = at.switch_page("pages/about.py").run()
+    assert not about.exception and not about.warning
+
+
+def test_database_down_on_a_shared_link(app, database_down):
+    at = app(share="any-token")
+    assert not at.exception and [w.value for w in at.warning] == [ui.DATABASE_DOWN]
+
+
+def test_database_lost_after_the_first_connection(app, monkeypatch):
+    """The engine was fine, then a query fails: same message."""
+    at = app()
+    assert "What's on at" in at.title[0].value
+
+    def lost(*args, **kwargs):
+        raise OperationalError("SELECT 1", {}, Exception("server closed the connection"))
+
+    monkeypatch.setattr(chats, "list_for", lost)
+    at.switch_page("pages/concierge.py").run()
+    assert not at.exception and [w.value for w in at.warning] == [ui.DATABASE_DOWN]
 
 
 def test_the_eval_date_is_pinned():
