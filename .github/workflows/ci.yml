@@ -38,7 +38,15 @@ jobs:
       - name: "Red-team gate: shared corpus + the concierge's cases through the real defences (free; fails on any new miss)"
         run: python scripts/run_redteam.py
       - name: Dependency audit
-        run: pip-audit -r requirements.txt -r requirements-agents.txt
+        # One exception, approved by the owner on 2026-12-26 and valid until 2027-01-31 (docs/DECISIONS.md, decision 16):
+        # pillow CVE-2026-137940 (GHSA-rr9w-vmjp-9cg9). No fixed version exists, and this app doesn't use the affected
+        # feature (ImageMath). Recheck by then; from 2027-02-01 this step reports it again on its own.
+        run: |
+          exceptions=()
+          if [[ "$(date -u +%F)" < "2027-02-01" ]]; then
+            exceptions+=(--ignore-vuln CVE-2026-137940)
+          fi
+          pip-audit -r requirements.txt -r requirements-agents.txt "${exceptions[@]}"
       - name: SBOM (CycloneDX) of the installed runtime
         run: |
           pip install "cyclonedx-bom~=7.1"
