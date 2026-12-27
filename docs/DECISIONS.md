@@ -21,6 +21,10 @@ Each one: context, decision, tradeoff, result.
 - **Decision:** pool of 2 + 2 overflow, `pool_pre_ping`, `pool_recycle=300`, a 10 s connect timeout, and
   `db.connect()` retrying 4 times (1 s, 2 s, 4 s). Every page shows "Waking up the database..." while it waits, and
   a friendly "refresh in a few seconds" if it still can't connect.
+- **Correction (2026-12-26):** the retry and the message never ran on a fresh server: creating the tables connected
+  first, outside `db.connect()`, so a refused connection showed a stack trace on the live app (seen in keep-awake
+  screenshots since 2026-12-23). `ui.engine()` now connects through the retry first, and
+  `ui.friendly_database_errors()` around every page catches later failures too and logs the reason.
 - **Tradeoff:** a cold visitor may wait several seconds once.
 - **Result:** measured from this machine: first connection 1.8 s. Retry logic is unit-tested with a fake engine.
 
@@ -176,3 +180,14 @@ Each one: context, decision, tradeoff, result.
   against stage 2's real server app with its process stubbed (right token handed off, wrong token fell back). Two
   dev labels from before the new tools were updated: a19 (the dog rule above) and a27 (a late check-out now gets a
   cited policy answer instead of "ask the front desk").
+
+## 16. One dated exception in the dependency audit: pillow, until 2027-01-31 (2026-12-26)
+- **Context:** `pillow` CVE-2026-137940 (GHSA-rr9w-vmjp-9cg9, medium) affects every version up to 13.0.0, and no fixed
+  version exists. Streamlit needs `pillow`. The audit is a required check, so this one finding blocked every merge.
+- **Decision:** the owner accepted the risk on 2026-12-26, until 2027-01-31. The audit step in `ci.yml` skips this one
+  ID and nothing else. The date is in the step itself: from 2027-02-01 the finding is reported again.
+- **Why the risk is low here:** a crash needs a crafted TIFF passed to pillow's `ImageMath`. Neither the app nor its
+  installed packages use `ImageMath` (searched 2026-12-26), and visitors can't upload files.
+- **Trade-off:** if a later change starts to use `ImageMath` or adds uploads, the audit won't warn about it before the
+  date.
+- **Recheck by 2027-01-31:** if a fixed version is out, install it and remove the exception. If not, decide again.

@@ -55,7 +55,8 @@ def shared_view(token: str):
 
 token = st.query_params.get("share")
 if token:
-    shared_view(token)
+    with ui.friendly_database_errors():
+        shared_view(token)
     st.stop()
 
 pages = [
@@ -83,4 +84,5 @@ if config.staff_password():
     )
 nav = st.navigation(pages)
 ui.sidebar()
-nav.run()
+with ui.friendly_database_errors():
+    nav.run()

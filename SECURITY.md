@@ -77,6 +77,8 @@ show a reference; Staff → Traces draws the waterfall.
 
 ## Known limitations
 
+- The dependency audit skips one finding until 2027-01-31: `pillow` CVE-2026-137940, which has no fixed version
+  (decision 16 in [docs/DECISIONS.md](docs/DECISIONS.md)).
 - Redaction is pattern-based: an unusual name in free text can slip through ("call Anneliese" is not caught).
 - One shared staff password. A real deployment would use the hotel group's SSO and per-person accounts.
 - Anyone with a visitor's page address (`?v=...`) can see that visitor's conversations; that's why nothing
