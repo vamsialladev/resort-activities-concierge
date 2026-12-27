@@ -3,7 +3,7 @@ WORKDIR /app
 COPY requirements.txt requirements-agents.txt ./
 RUN pip install --no-cache-dir -r requirements-agents.txt
 COPY app.py ./
-COPY pages/ pages/
+COPY views/ views/
 COPY src/ src/
 COPY data/docs/ data/docs/
 COPY eval/reports/ eval/reports/

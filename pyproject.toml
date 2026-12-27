@@ -22,5 +22,5 @@ testpaths = ["tests"]
 pythonpath = ["src", "."]
 
 [tool.coverage.run]
-source = ["src/concierge", "eval", "scripts", "pages", "app"]
+source = ["src/concierge", "eval", "scripts", "views", "app"]
 omit = ["scripts/make_captions.py", "scripts/record_demo.py"]

@@ -58,10 +58,10 @@ sequenceDiagram
 | Module | Job |
 |---|---|
 | `app.py` | Navigation, the shared-conversation view |
-| `pages/schedule.py` | Today & Tomorrow with filters, "starting in the next hour", finished sessions, into the chat |
-| `pages/concierge.py` | Chat: streaming, steps, sources, history, share link, staff updates (refreshes every 20 s) |
-| `pages/staff.py` | Sign-in, pending requests, analytics, room QR codes |
-| `pages/about.py` | What it is, how to try it, the latest eval reports |
+| `views/schedule.py` | Today & Tomorrow with filters, "starting in the next hour", finished sessions, into the chat |
+| `views/concierge.py` | Chat: streaming, steps, sources, history, share link, staff updates (refreshes every 20 s) |
+| `views/staff.py` | Sign-in, pending requests, analytics, room QR codes |
+| `views/about.py` | What it is, how to try it, the latest eval reports |
 | `src/concierge/agent.py` | The tool-use loop and the system prompt |
 | `src/concierge/tools.py` | The five tools, their schemas, the consent check |
 | `src/concierge/retrieval.py` | Passages from `data/docs`, BM25 + embeddings + RRF, quarantine |
