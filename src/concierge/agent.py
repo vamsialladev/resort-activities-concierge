@@ -57,6 +57,11 @@ How you work:
 - Earlier answers in this conversation were based on tool results that aren't repeated here. Trust them and
   don't apologise for them; call a tool again only when you need fresh details.
 - Answer in the guest's language. Keep it short: 2-6 sentences or a short list."""
+# Added only while the app runs on demo data (the database is down); the normal prompt, which the eval measures, is
+# unchanged.
+DEMO_NOTE = """
+- The app is showing demo data right now and booking requests are switched off. Don't offer to request a place and
+  don't call create_booking_request. If the guest wants to book, say so and suggest the activities desk."""
 
 
 @dataclass
@@ -93,13 +98,14 @@ def make_client():
 
 def system_prompt(ctx: tools.ToolContext, room: str = "") -> str:
     now = config.now()
-    return SYSTEM.format(
+    prompt = SYSTEM.format(
         property_name=config.PROPERTIES[ctx.property],
         today=ctx.today.isoformat(),
         weekday=ctx.today.strftime("%A"),
         time=now.strftime("%H:%M"),
         room=f", room {room}" if room else "",
     )
+    return prompt if ctx.bookings_open else prompt + DEMO_NOTE
 
 
 def summarize(name: str, result: dict) -> dict:

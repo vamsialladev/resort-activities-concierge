@@ -134,36 +134,14 @@ def database_down(monkeypatch):
 
     broken = create_engine("sqlite://", creator=refuse)
     naps = []
-    monkeypatch.setattr(db, "make_engine", lambda url=None: broken)
+    real = db.make_engine
+    monkeypatch.setattr(db, "make_engine", lambda url=None: real(url) if url else broken)  # demo data has its own file
     monkeypatch.setattr(db.connect, "__defaults__", (4, naps.append))
     return naps
 
 
-@pytest.mark.parametrize("page", [None, "views/concierge.py"])
-def test_database_down_shows_a_friendly_message_not_a_traceback(app, database_down, capsys, page):
-    at = app(page)
-    assert not at.exception
-    assert [w.value for w in at.warning] == [ui.DATABASE_DOWN]
-    assert database_down[:3] == [1, 2, 4]  # the cold-start retry ran before giving up
-    assert "test-only-reason" in capsys.readouterr().out  # the owner can still read the cause in the log
-    about = at.switch_page("views/about.py").run()
-    assert not about.exception and not about.warning
-
-
 def test_database_down_on_a_shared_link(app, database_down):
     at = app(share="any-token")
-    assert not at.exception and [w.value for w in at.warning] == [ui.DATABASE_DOWN]
-
-
-def test_database_lost_after_the_first_connection(app, monkeypatch):
-    """The engine was ready, then the page's own query fails: the guard in app.py shows the same message."""
-
-    def lost():
-        raise sqlite3.OperationalError("server closed the connection")
-
-    monkeypatch.setattr(ui, "engine", lambda: create_engine("sqlite://", creator=lost))
-    at = app()
-    assert "What's on at" in at.title[0].value  # the page had started
     assert not at.exception and [w.value for w in at.warning] == [ui.DATABASE_DOWN]
 
 

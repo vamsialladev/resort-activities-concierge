@@ -67,6 +67,7 @@ sequenceDiagram
 | `src/concierge/retrieval.py` | Passages from `data/docs`, BM25 + embeddings + RRF, quarantine |
 | `src/concierge/rewrite.py` | Follow-up → standalone question |
 | `src/concierge/db.py` | Tables, engine (pool, pre-ping), `connect()` with retries |
+| `src/concierge/ui.py` | What pages share: the live engine, the demo data when it can't be reached, the visitor, the sidebar |
 | `src/concierge/seed.py` | Weekly templates → 14-day schedule; demo stays re-dated around today |
 | `src/concierge/chats.py` | Conversations, redacted messages, share tokens |
 | `src/concierge/staff.py` | Password check, approve/decline, the guest notice |

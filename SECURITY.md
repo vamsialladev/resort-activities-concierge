@@ -73,7 +73,8 @@ show a reference; Staff → Traces draws the waterfall.
 3. **Investigate:** Staff → Traces → paste the reference → waterfall and redacted record. Runbook in
    hotel-ai-handoff: "Debug a failed request using its trace ID".
 4. **Fix:** add the message as an eval or red-team case first, then fix, then run both gates.
-5. **Leaked secret:** rotate it at the provider (Anthropic Console, Neon) first.
+5. **Leaked secret:** rotate it at the provider (Anthropic Console, Neon) first. Then update it in every app that uses
+   it and reboot each one; a missed app loses its database ([docs/INCIDENTS.md](docs/INCIDENTS.md)).
 
 ## Known limitations
 

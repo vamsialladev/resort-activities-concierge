@@ -202,3 +202,21 @@ Each one: context, decision, tradeoff, result.
 - **Trade-off:** none found. Setting the import path in every page would hide the error but keep the wrong menu.
 - **Result:** `tests/test_fresh_start.py` opens the chat page first in a new process; with the files in `pages/`, the
   same visit fails with the error above.
+
+## 18. Demo data for the schedule and the chat when the database can't be reached (2026-12-26)
+- **Context:** with the database down, every guest page showed only a short message, so a visitor saw nothing of the app.
+  The schedule is synthetic and built from code (`seed.py`), so it doesn't need the network.
+- **Decision:** `ui.guest_engine()` gives the schedule and the chat the live database, or a temporary SQLite file with the
+  same seed and a "Demo data" banner. After the first failure (all four attempts), one visit a minute makes one quick
+  check and the others get demo data at once. When the check works, the app is back on live data without a restart.
+- **What stays off on demo data:** booking requests (refused in code, and the model is told; staff would never see them)
+  and share links (they would break later). The Staff page and shared conversations never use demo data: approving a
+  request or opening a link there would show something untrue.
+- **Monitoring:** the page title is "Demo schedule for ...", not "What's on at ...", because the keep-awake check looks
+  for that text. An outage still fails the check.
+- **Trade-off:** chats and the daily caps in demo data last only as long as the app process, so a restart during an
+  outage starts the caps again; the monthly limit in the Anthropic Console is the backstop. The chat still needs the
+  model. A visitor's saved live chats are not listed until the database is back.
+- **Result:** `tests/test_demo_fallback.py`: both pages, one slow try and then none, no write to the live database, the
+  refused booking, the way back, a live chat kept through an outage, and no endless loop if the demo data fails too.
+  The wording of answers on demo data has not been measured with the live model.

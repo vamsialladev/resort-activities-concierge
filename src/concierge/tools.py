@@ -43,6 +43,7 @@ class ToolContext:
     conversation_id: str = ""
     last_user_message: str = ""
     today: date = field(default_factory=config.today)
+    bookings_open: bool = True  # False on demo data: staff would never see the request
 
 
 def _day(ctx: ToolContext, value: str) -> str:
@@ -177,6 +178,11 @@ def create_booking_request(
     stay_ref: str = "",
     note: str = "",
 ) -> dict:
+    if not ctx.bookings_open:
+        raise ToolError(
+            "not created: booking requests are switched off while the app shows demo data. Nothing was sent to staff; "
+            "suggest asking the activities desk"
+        )
     if not guest_confirmed or not guest_said_yes(ctx.last_user_message):
         raise ToolError(
             "not created: ask the guest to confirm first (activity, time, party size, price), and call this only "
